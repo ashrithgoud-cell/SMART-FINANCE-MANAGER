@@ -1,0 +1,35 @@
+import hashlib
+from utils.db import get_connection 
+def hash_password(password):
+    return hashlib.sha256(password.encode()).hexdigest()
+def register_user(username, password):
+    conn = get_connection()
+    cursor = conn. cursor()
+
+    hashed_pw = hash_password(password)
+    try:
+        cursor.execute(
+            "INSERT INTO users (username, password) VALUES (?, ?)",
+            (username, hashed_pw)
+
+
+
+        )
+        conn. commit()
+        return True
+    except:
+        return False
+    finally:
+        conn.close()
+
+def login_user(username, password):
+    conn = get_connection()
+    cursor = conn.cursor()
+    hashed_pw = hash_password(password)
+    cursor.execute("SELECT * FROM users WHERE username = ? AND password = ?", (username, hashed_pw))
+    user = cursor.fetchone()
+    conn.close()
+
+    return user 
+
+
